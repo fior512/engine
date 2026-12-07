@@ -84,23 +84,16 @@ void cactus_image_normalize(
 void cactus_image_to_patches(
     const float* image, float* patches,
     int width, int height, int channels, int patch_size) {
-    int ph = height / patch_size;
-    int pw = width / patch_size;
-    int patch_elements = patch_size * patch_size * channels;
-
-    for (int py = 0; py < ph; ++py) {
-        for (int px = 0; px < pw; ++px) {
-            int patch_idx = py * pw + px;
+    if (channels <= 0) return;
+    const int patch_row_count = height / patch_size;
+    const int patch_col_count = width / patch_size;
+    const int row_values = patch_size * channels;
+    for (int py = 0; py < patch_row_count; ++py) {
+        for (int px = 0; px < patch_col_count; ++px) {
             for (int y = 0; y < patch_size; ++y) {
-                for (int x = 0; x < patch_size; ++x) {
-                    int img_y = py * patch_size + y;
-                    int img_x = px * patch_size + x;
-                    int img_idx = (img_y * width + img_x) * channels;
-                    int patch_offset = (y * patch_size + x) * channels;
-                    for (int c = 0; c < channels; ++c) {
-                        patches[patch_idx * patch_elements + patch_offset + c] = image[img_idx + c];
-                    }
-                }
+                const float* src = image + ((py * patch_size + y) * width + px * patch_size) * channels;
+                float* dst = patches + (((py * patch_col_count + px) * patch_size + y) * row_values);
+                for (int i = 0; i < row_values; ++i) dst[i] = src[i];
             }
         }
     }
